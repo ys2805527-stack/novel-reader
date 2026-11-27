@@ -238,6 +238,8 @@
     overflow-y: auto;
     overflow-x: hidden;
     -webkit-overflow-scrolling: touch;
+    /* 窗口化渲染会向前补章并手动补偿滚动位置；关闭浏览器滚动锚定，避免双重补偿导致跳页 */
+    overflow-anchor: none;
     padding: calc(30px + env(safe-area-inset-top)) 22px calc(90px + env(safe-area-inset-bottom));
     /* 小说正文：保持原字体与常规字重，不随界面加粗/改字体 */
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
@@ -3163,14 +3165,15 @@ function currentChapterAt() {
 }
 $("readerScroll").addEventListener("scroll", () => {
   const host = $("readerScroll");
+  // 先确定当前章，让补章时用最新的锚点做滚动补偿，避免用上一帧的陈旧章节导致跳页
+  const cur = currentChapterAt();
+  if (cur !== readerState.current) { readerState.current = cur; highlightTOC(); }
   // 接近已渲染内容末尾时，追加渲染下一批章节
   if (!windowAdjustLock && host.scrollTop + host.clientHeight > host.scrollHeight - 2000) {
     renderMoreChapters(RENDER_BATCH);
   }
   // 接近窗口顶部时向前补章，补偿滚动位置
   if (!windowAdjustLock && host.scrollTop < 400) renderPrevChapters(PREPEND_BATCH);
-  const cur = currentChapterAt();
-  if (cur !== readerState.current) { readerState.current = cur; highlightTOC(); }
   if (progressTimer) clearTimeout(progressTimer);
   progressTimer = setTimeout(saveProgress, 300);
 });
