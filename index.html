@@ -3078,7 +3078,6 @@ function openBook(book) {
   switchTab("reader");
   showInReaderTab("reader");   // 隐藏底部导览条
   setControls(false);          // 进入沉浸态（控制条隐藏）
-  const restoreFontId = readerFontId;
   const restorePosition = () => requestAnimationFrame(() => {
     if (currentBook !== book || $("readerView").hidden) { windowAdjustLock = false; return; }
     fitSingleLineTitle($("bookTitle"), 10);
@@ -3090,20 +3089,9 @@ function openBook(book) {
     }
     windowAdjustLock = false;
   });
-  // Do not fetch fonts at app startup. A failed/offline load keeps a legible system fallback.
+  // 阅读字体用 font-display: optional，冷启动直接用系统回退字体、不再延迟切换；
+  // 因此只需恢复一次位置，避免字体切换后再二次定位造成跳页。
   restorePosition();
-  let userMoved = false;
-  const onMove = () => { userMoved = true; };
-  const scrollHost = $("readerScroll");
-  ["touchstart", "pointerdown", "wheel", "keydown"].forEach(type => scrollHost.addEventListener(type, onMove, { passive: true }));
-  // 字体切换完成后行高会变，重新校正一次位置；加载失败就一直用回退字体。
-  const restoreFont = getReaderFont(restoreFontId);
-  document.fonts.load(restoreFont.weight + ' 16px "' + restoreFont.family + '"').then(() => {
-    if (!userMoved && readerFontId === restoreFontId) restorePosition();
-  }).finally(() => {
-    windowAdjustLock = false;
-    ["touchstart", "pointerdown", "wheel", "keydown"].forEach(type => scrollHost.removeEventListener(type, onMove));
-  });
 }
 
 function exitReader() {

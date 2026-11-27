@@ -2329,14 +2329,14 @@ body {
   src: url("./assets/fonts/source-han-sans-bold.woff2") format("woff2");
   font-weight: 700;
   font-style: normal;
-  font-display: swap;
+  font-display: optional;
 }
 @font-face {
   font-family: "ReadBook Clear Serif";
   src: url("./assets/fonts/clear-han-serif.woff2") format("woff2");
   font-weight: 400;
   font-style: normal;
-  font-display: swap;
+  font-display: optional;
 }
 /* Profile font selector; the choice applies to reading paragraphs and the writing editor. */
 #readerView .chapter p {
