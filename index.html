@@ -3086,7 +3086,6 @@ function openBook(book) {
       const off = (saved && typeof saved.chapterOffset === "number") ? saved.chapterOffset : 0;
       $("readerScroll").scrollTop = el.offsetTop + off;
     }
-    updateChapterEstimate();
     windowAdjustLock = false;
   });
   // Do not fetch fonts at app startup. A failed/offline load keeps a legible system fallback.
@@ -3162,13 +3161,6 @@ function currentChapterAt() {
   while (cur > 0 && (self = document.getElementById("ch-" + cur)) && self.offsetTop > y) cur--;
   return cur;
 }
-// 用可见章节的实际高度更新未渲染章节的估算高度，减少上下补章时的位置漂移
-function updateChapterEstimate() {
-  const el = document.getElementById("ch-" + readerState.current);
-  if (!el) return;
-  const h = el.offsetHeight;
-  if (h > 200) $("readerScroll").style.setProperty("--chapter-est", h + "px");
-}
 $("readerScroll").addEventListener("scroll", () => {
   const host = $("readerScroll");
   // 接近已渲染内容末尾时，追加渲染下一批章节
@@ -3180,7 +3172,7 @@ $("readerScroll").addEventListener("scroll", () => {
   const cur = currentChapterAt();
   if (cur !== readerState.current) { readerState.current = cur; highlightTOC(); }
   if (progressTimer) clearTimeout(progressTimer);
-  progressTimer = setTimeout(() => { saveProgress(); updateChapterEstimate(); }, 300);
+  progressTimer = setTimeout(saveProgress, 300);
 });
 
 function saveProgress() {
